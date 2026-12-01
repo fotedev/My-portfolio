@@ -60,13 +60,13 @@ All rows verified live on **2026-11-06**.
 
 ## Certificate (source of truth: the PDF itself)
 
-Source: `certificates/ahmed-aboalayoun-certificate.pdf` (local, 1 page, bilingual AR/EN — file renamed by the owner from `ahmed-aboalyoun-certificate.pdf` on 2026-12-01; content unchanged). Extracted verbatim 2026-11-06:
+Source: `certificates/ahmed-aboalayoun-certificate.pdf` (local, 1 page, bilingual AR/EN — owner-regenerated 2026-12-01 with the unified recipient spelling; supersedes the 2026-11-06 copy that printed "Ahmed Aboalyoun"). Image-based page (no text layer) — extracted from the rendered image 2026-12-01:
 
 | Field | Value |
 |---|---|
 | Program | «مليون خيّر لأوامر الذكاء الاصطناعي» / **1 MILLION PROMPTERS** (both printed on the certificate) |
 | Issuer marks | Printed as logo wordmarks (no "issued by" sentence): **Dubai Future Foundation** (مؤسسة دبي للمستقبل) and **Dubai Centre for Artificial Intelligence**. Site wording must be "logo credits", not a legal issuer sentence. |
-| Recipient | **Ahmed Aboalyoun** (Latin script, as printed) — see the unification note below the publication rule |
+| Recipient | **Ahmed Aboalayoun** (Latin script, as printed on the regenerated PDF) — matches the unified site identity |
 | Date | **TO VERIFY** — no date printed anywhere on the page |
 | Credential ID | **TO VERIFY** — none printed |
 | Verification URL | **TO VERIFY** — a QR code is printed (bottom-left) but no URL text; QR target not resolved |
@@ -76,7 +76,7 @@ Source: `certificates/ahmed-aboalayoun-certificate.pdf` (local, 1 page, bilingua
 
 **Publication rule for the certificate:** show program name + recipient + issuer logo credits; date/ID/verify-URL stay `TO VERIFY` until Ahmed supplies them (or QR is resolved). Do not state an issue date on the site until verified.
 
-**Owner unification directive (2026-12-01):** the displayed recipient spelling is unified to **"Ahmed Aboalayoun"** (the locked site identity, `prompt-0.md` §2), overriding the verbatim "Aboalyoun" printed on this PDF. This table keeps the as-printed record; the site and seed (`supabase/seed.sql`) use the unified spelling. The Proton Localization Community certificate prints "Ahmed Aboalayoun" directly — consistent with the unified identity.
+**Owner unification directive (2026-12-01):** the displayed recipient spelling is unified to **"Ahmed Aboalayoun"** (the locked site identity, `prompt-0.md` §2). The owner regenerated the OMP certificate PDF so it now prints "Ahmed Aboalayoun" directly — the displayed spelling and the source document agree; no override applies. Storage: the PDF is served from `public-assets/certificates/ahmed-aboalayoun-certificate.pdf` (286,152 bytes; public fetch verified 2026-12-01) — the old `certificates/omp-certificate.pdf` object was deleted. The Proton Localization Community certificate also prints "Ahmed Aboalayoun" — consistent with the unified identity.
 
 ## Certificate 2 — ITI / Mahara-Tech AI4E (source of truth: the PDF itself)
 
