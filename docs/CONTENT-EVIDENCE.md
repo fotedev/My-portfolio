@@ -60,13 +60,13 @@ All rows verified live on **2026-11-06**.
 
 ## Certificate (source of truth: the PDF itself)
 
-Source: `ahmed-aboalyoun-certificate.pdf` (local, 1 page, bilingual AR/EN). Extracted verbatim 2026-11-06:
+Source: `certificates/ahmed-aboalayoun-certificate.pdf` (local, 1 page, bilingual AR/EN — file renamed by the owner from `ahmed-aboalyoun-certificate.pdf` on 2026-12-01; content unchanged). Extracted verbatim 2026-11-06:
 
 | Field | Value |
 |---|---|
 | Program | «مليون خيّر لأوامر الذكاء الاصطناعي» / **1 MILLION PROMPTERS** (both printed on the certificate) |
 | Issuer marks | Printed as logo wordmarks (no "issued by" sentence): **Dubai Future Foundation** (مؤسسة دبي للمستقبل) and **Dubai Centre for Artificial Intelligence**. Site wording must be "logo credits", not a legal issuer sentence. |
-| Recipient | **Ahmed Aboalyoun** (Latin script, as printed) |
+| Recipient | **Ahmed Aboalyoun** (Latin script, as printed) — see the unification note below the publication rule |
 | Date | **TO VERIFY** — no date printed anywhere on the page |
 | Credential ID | **TO VERIFY** — none printed |
 | Verification URL | **TO VERIFY** — a QR code is printed (bottom-left) but no URL text; QR target not resolved |
@@ -75,6 +75,43 @@ Source: `ahmed-aboalyoun-certificate.pdf` (local, 1 page, bilingual AR/EN). Extr
 | Visual | "شهادة إتمام" (Certificate of Completion) header; blue radial motif; DFF oval logo, DCAI wordmark, circular seal; QR bottom-left; no signature block, no date, no ID |
 
 **Publication rule for the certificate:** show program name + recipient + issuer logo credits; date/ID/verify-URL stay `TO VERIFY` until Ahmed supplies them (or QR is resolved). Do not state an issue date on the site until verified.
+
+**Owner unification directive (2026-12-01):** the displayed recipient spelling is unified to **"Ahmed Aboalayoun"** (the locked site identity, `prompt-0.md` §2), overriding the verbatim "Aboalyoun" printed on this PDF. This table keeps the as-printed record; the site and seed (`supabase/seed.sql`) use the unified spelling. The Proton Localization Community certificate prints "Ahmed Aboalayoun" directly — consistent with the unified identity.
+
+## Certificate 2 — ITI / Mahara-Tech AI4E (source of truth: the PDF itself)
+
+Source: `certificates/Attendance Certificate.pdf` → committed as `public/certificates/iti-ai4e-certificate.pdf` (local, 1 page, English). Extracted verbatim 2026-11-28:
+
+| Field | Value |
+|---|---|
+| Header | "Certificate of Completion" — "ITI Platform Mahara-Tech Certifies that" |
+| Program | **AI For Everyone (AI4E)** |
+| Recipient | **AHMED ABOALAYOUN** (Latin script, as printed) |
+| Issuer marks | Header logos: **Information Technology Institute (ITI)** + **Ministry of Communications and Information Technology** (Egypt); footer wordmarks: **MaharaTech — Information Technology Institute Platform** and **Artificial Intelligence Academy** |
+| Course duration | **1 Hour 30 Minutes** (printed) |
+| Completion date | **November 19, 2026** (printed) |
+| Verification code | **ITSM7Eb451** (printed) |
+| Verification URL | none printed — code verifiable on the Mahara-Tech platform; `proof_url` points at maharatech.gov.eg (platform of issuance, not printed on the PDF — cite as platform link) |
+| Visual | Certificate of Completion header, orange AI4E highlight, seal-and-ribbon motif, AI-circuit brain graphic, TCPDF footer (platform-generated) |
+
+**Publication note:** unlike the OMP certificate, date + verification code are **printed on the PDF** — both may be shown on the site verbatim. PDF is repo-served via `public/certificates/` (the documented M1 fallback path); `asset_media_id` stays null until a Storage upload replaces it.
+
+## Certificate 3 — Proton Localization Community (source of truth: the PDF itself)
+
+Source: `certificates/proton-2-identities/volunteer-certificate-ahmed-aboalayoun-1796086188577.pdf` (local, 1 page, English). Extracted verbatim 2026-12-01:
+
+| Field | Value |
+|---|---|
+| Program | **VOLUNTEER TRANSLATION EXCELLENCE** — header reads "CERTIFICATE OF APPRECIATION" |
+| Issuer | **Proton** — "Proton Localization Community" ("has been a member of our Proton Localization Community for 1 month"); "POWERED BY" badge at the bottom (Crowdin — confirmed by the verify domain `crowdin.net`); signed **Soykan Ataman**, "LOCALIZATION COMMUNITY MANAGER", Proton |
+| Recipient | **Ahmed Aboalayoun** (Latin script, as printed) — matches the unified site identity |
+| Date | **DECEMBER 1, 2026** — printed |
+| Credential ID | none printed |
+| Verification URL | **printed**: `https://volunteer-certificates.app.crowdin.net/c/d95016d9-ae7e-41e7-b361-b465d5849e82` |
+| Visual | Certificate of Appreciation header; "VOLUNTEER TRANSLATION EXCELLENCE" strapline; signature block (Soykan Ataman); date line; verify URL footer |
+| Note | A second PDF in the same folder, `volunteer-certificate-fotedev-proton-community.pdf`, is the same certificate issued to the handle **"fotedev"** — kept as backup, not published; the real-name copy is authoritative |
+
+**Publication note:** date + verify URL are **printed on the PDF** — both recorded verbatim (`issued_at = 2026-12-01`, `verification_url` set). PDF served from Supabase Storage `public-assets/certificates/proton-volunteer-certificate.pdf` (70,027 bytes; public fetch verified 2026-12-01); wired via `media_assets` + `credentials.asset_media_id`, `sort_order 2`, `status published`. The site displays issuer as "Proton Localization Community" (the printed membership sentence) — the Crowdin "powered by" mark is cited in prose, never as an issuer sentence.
 
 ## Re-verification policy
 

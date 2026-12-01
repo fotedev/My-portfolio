@@ -6,10 +6,16 @@ import { localeUrl } from "@/lib/seo";
  * cross-checked against docs/CONTENT-EVIDENCE.md. Nothing unverified.
  */
 
-/** Verbatim program names as printed on the certificate PDF (bilingual print). */
+/** Verbatim program names as printed on the certificate PDFs (bilingual print
+ * where the PDF carries both languages; Proton AR is fresh wording — its PDF is
+ * English-only, same precedent as the OMP AR seed wording). */
 const CERT_NAME_EN = "1 MILLION PROMPTERS";
 const CERT_NAME_AR = "مليون خيّر لأوامر الذكاء الاصطناعي";
 const CERT_PROOF_URL = "https://dub.ai/omp";
+const PROTON_CERT_NAME_EN = "Proton Localization Community — Volunteer Translation Excellence";
+const PROTON_CERT_NAME_AR = "مجتمع Proton للترجمة — تقدير الترجمة التطوعية";
+const PROTON_CERT_PROOF_URL =
+  "https://volunteer-certificates.app.crowdin.net/c/d95016d9-ae7e-41e7-b361-b465d5849e82";
 
 export function personJsonLd(opts: { sameAs: string[]; locale: Locale }): Record<string, unknown> {
   return {
@@ -21,12 +27,20 @@ export function personJsonLd(opts: { sameAs: string[]; locale: Locale }): Record
     jobTitle: "Full-Stack AI Engineer",
     knowsLanguage: ["en", "ar"],
     sameAs: opts.sameAs,
-    hasCredential: {
-      "@type": "EducationalOccupationalCredential",
-      name: opts.locale === "ar" ? CERT_NAME_AR : CERT_NAME_EN,
-      url: CERT_PROOF_URL,
-      credentialCategory: "certification",
-    },
+    hasCredential: [
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: opts.locale === "ar" ? CERT_NAME_AR : CERT_NAME_EN,
+        url: CERT_PROOF_URL,
+        credentialCategory: "certification",
+      },
+      {
+        "@type": "EducationalOccupationalCredential",
+        name: opts.locale === "ar" ? PROTON_CERT_NAME_AR : PROTON_CERT_NAME_EN,
+        url: PROTON_CERT_PROOF_URL,
+        credentialCategory: "certification",
+      },
+    ],
   };
 }
 

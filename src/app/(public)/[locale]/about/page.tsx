@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/json-ld";
 import { OssContributionItem } from "@/components/oss-contributions";
 import { btnPrimary } from "@/components/ui/cta";
 import { personJsonLd } from "@/lib/content/jsonld";
-import { getContributions, getPublishedCredential, getSiteSettings } from "@/lib/content/queries";
+import { getContributions, getPublishedCredentials, getSiteSettings } from "@/lib/content/queries";
 import { Link } from "@/lib/i18n/navigation";
 import { isLocale, toLocale, type Locale } from "@/lib/i18n/routing";
 import { routeMetadata } from "@/lib/seo";
@@ -47,10 +47,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const credT = await getTranslations("credential");
   const contactT = await getTranslations("contact");
 
-  const [settings, contributions, credential] = await Promise.all([
+  const [settings, contributions, credentials] = await Promise.all([
     getSiteSettings(locale),
     getContributions(locale),
-    getPublishedCredential(locale),
+    getPublishedCredentials(locale),
   ]);
 
   return (
@@ -117,7 +117,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           </ul>
         </section>
 
-        {credential && (
+        {credentials.length > 0 && (
           <section className="mt-14" aria-labelledby="about-cert">
             <div className="container-reading">
               <h2 id="about-cert" className="type-h2">
@@ -126,15 +126,20 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
               <p className="mt-3 type-body">{t("certBody")}</p>
             </div>
             <div className="container-reading mt-8">
-              <CredentialCard
-                credential={credential}
-                labels={{
-                  recipient: credT("recipient"),
-                  viewPdf: credT("viewPdf"),
-                  downloadPdf: credT("downloadPdf"),
-                  pdfNote: credT("pdfLinkNote"),
-                }}
-              />
+              <div className="grid gap-6">
+                {credentials.map((credential) => (
+                  <CredentialCard
+                    key={credential.proofUrl}
+                    credential={credential}
+                    labels={{
+                      recipient: credT("recipient"),
+                      viewPdf: credT("viewPdf"),
+                      downloadPdf: credT("downloadPdf"),
+                      pdfNote: credT("pdfLinkNote"),
+                    }}
+                  />
+                ))}
+              </div>
             </div>
           </section>
         )}

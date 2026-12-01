@@ -125,7 +125,7 @@ One row only. Holds everything the public site renders globally that does not va
 |---|---|---|
 | `id` | `uuid` | PK |
 | `kind` | `text not null default 'certificate'` | `check (kind in ('certificate','award','program'))` |
-| `recipient_name` | `text not null` | Verbatim from the source document. Seed: `Ahmed Aboalyoun` (Latin script, exactly as printed on the PDF). |
+| `recipient_name` | `text not null` | Verbatim from the source document, except for the owner identity-unification directive (2026-12-01): displayed spelling is unified to `Ahmed Aboalayoun` across all credentials, even where the printed spelling differs (OMP PDF prints "Ahmed Aboalyoun" — as-printed record kept in `docs/CONTENT-EVIDENCE.md`). |
 | `issued_at` | `date null` | **`TO VERIFY` — no date is printed anywhere on the certificate PDF. Seed `null`. The site must not state an issue date until verified.** |
 | `credential_id` | `text null` | **`TO VERIFY` — none printed on the PDF. Seed `null`.** |
 | `verification_url` | `text null` | **`TO VERIFY` — a QR code is printed but its target is unresolved. Seed `null`.** |

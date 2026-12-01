@@ -35,7 +35,10 @@ export function CredentialCard({ credential, labels }: { credential: Credential;
           </a>
         )}
         {credential.pdfUrl && (
-          <a href={`${credential.pdfUrl}?download=omp-certificate.pdf`} className={btnSecondary}>
+          <a
+            href={`${credential.pdfUrl}?download=${encodeURIComponent(credential.pdfDownloadName ?? "certificate.pdf")}`}
+            className={btnSecondary}
+          >
             {labels.downloadPdf}
           </a>
         )}
@@ -45,7 +48,7 @@ export function CredentialCard({ credential, labels }: { credential: Credential;
           rel="noopener noreferrer"
           className={`${externalLink} justify-center`}
         >
-          dub.ai/omp
+          {credential.proofLabel}
           <ExternalArrow />
         </a>
       </div>
