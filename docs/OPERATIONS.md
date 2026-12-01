@@ -16,7 +16,7 @@ Status: **GATE 6 closeout in flight (2026-11-20).** M0–M5 merged; production l
 | Access in-session | `SUPABASE_ACCESS_TOKEN` in repo-local `.env.local` (gitignored) → Management API (`api.supabase.com`); **token is scoped to the fotedev-portfolio org only — khalat/Masar X projects are unreachable by it by design** |
 | MCP wiring | `~/.zcode/cli/config.json` `mcp.servers.supabase` repointed to this ref + same token (takes effect on next session; the old `supabase-masarx` server stays untouched/off-limits) |
 | RLS verification | `supabase/tests/rls_verification.sql` — **20/20 PASS** on 2026-11-07 (results pasted in the M1 PR); RLS enabled on **18/18** tables |
-| Storage | bucket `public-assets` (public read, admin write; images ≤ 2 MB, PDFs ≤ 10 MB, MIME whitelist); certificates at `public-assets/certificates/omp-certificate.pdf` (285,463 bytes, verified 2026-11-07) and `public-assets/certificates/proton-volunteer-certificate.pdf` (70,027 bytes, verified 2026-12-01) |
+| Storage | bucket `public-assets` (public read, admin write; images ≤ 2 MB, PDFs ≤ 10 MB, MIME whitelist); certificates at `public-assets/certificates/ahmed-aboalayoun-certificate.pdf` (286,152 bytes, owner-regenerated 2026-12-01) and `public-assets/certificates/proton-volunteer-certificate.pdf` (70,027 bytes, verified 2026-12-01) |
 
 ---
 

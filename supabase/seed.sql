@@ -137,10 +137,10 @@ on conflict (service_id, locale) do update
 insert into public.media_assets (bucket, storage_path, media_kind, mime_type, size_bytes, alt_en, alt_ar, is_private)
 values (
   'public-assets',
-  'certificates/omp-certificate.pdf',
+  'certificates/ahmed-aboalayoun-certificate.pdf',
   'document',
   'application/pdf',
-  285463, -- exact local file size in bytes (stat, 2026-11-06)
+  286152, -- exact local file size in bytes (stat, 2026-12-01; owner-regenerated PDF)
   'One Million Prompters certificate of completion',
   'شهادة إتمام مبادرة مليون خيّر لأوامر الذكاء الاصطناعي',
   false
@@ -157,24 +157,24 @@ on conflict (bucket, storage_path) do update
 --    issued_at / credential_id / verification_url: TO VERIFY — stay NULL (Rule R7).
 --    issuer_display: logo credits wording — never an "issued by" legal sentence.
 --    AR issuer/summary: fresh wording (Arabic DCAI text not verbatim in the PDF extract).
---    recipient_name: owner identity-unification directive (2026-12-01) — displayed
---    spelling unified to "Ahmed Aboalayoun" (locked site identity, prompt-0 §2),
---    overriding the verbatim "Aboalyoun" printed on the OMP PDF
---    (docs/CONTENT-EVIDENCE.md §Certificate keeps the as-printed record).
+--    recipient_name: matches the certificate exactly — the owner-regenerated
+--    PDF (2026-12-01) prints "Ahmed Aboalayoun" (unified site identity,
+--    prompt-0 §2); image-based page, no text layer — read from the rendered
+--    image (docs/CONTENT-EVIDENCE.md §Certificate).
 -- ============================================================================
 insert into public.credentials (kind, recipient_name, issued_at, credential_id, verification_url,
                                 proof_url, asset_media_id, sort_order, status)
 select
   'certificate',
-  'Ahmed Aboalayoun',       -- owner unification (2026-12-01); PDF prints "Aboalyoun"
+  'Ahmed Aboalayoun',       -- exactly as printed on the regenerated PDF
   null, null, null,          -- TO VERIFY ×3
   'https://dub.ai/omp',      -- program page (provided by Ahmed; NOT printed on the PDF)
-  (select id from public.media_assets where bucket = 'public-assets' and storage_path = 'certificates/omp-certificate.pdf'),
+  (select id from public.media_assets where bucket = 'public-assets' and storage_path = 'certificates/ahmed-aboalayoun-certificate.pdf'),
   1,
   'published'                -- published at GATE 2 sign-off (2026-11-07); TO VERIFY fields stay NULL
 where not exists (select 1 from public.credentials c where c.proof_url = 'https://dub.ai/omp');
 
--- Converge the pre-existing live row to the unified spelling (idempotent):
+-- Converge any pre-existing row to the unified spelling (idempotent):
 update public.credentials
 set recipient_name = 'Ahmed Aboalayoun', updated_at = now()
 where proof_url = 'https://dub.ai/omp' and recipient_name <> 'Ahmed Aboalayoun';

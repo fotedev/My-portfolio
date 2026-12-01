@@ -125,12 +125,12 @@ One row only. Holds everything the public site renders globally that does not va
 |---|---|---|
 | `id` | `uuid` | PK |
 | `kind` | `text not null default 'certificate'` | `check (kind in ('certificate','award','program'))` |
-| `recipient_name` | `text not null` | Verbatim from the source document, except for the owner identity-unification directive (2026-12-01): displayed spelling is unified to `Ahmed Aboalayoun` across all credentials, even where the printed spelling differs (OMP PDF prints "Ahmed Aboalyoun" — as-printed record kept in `docs/CONTENT-EVIDENCE.md`). |
+| `recipient_name` | `text not null` | Verbatim from the source document. Seed: `Ahmed Aboalayoun` (Latin script) — matches the unified site identity; the owner-regenerated OMP PDF (2026-12-01) prints exactly this spelling. |
 | `issued_at` | `date null` | **`TO VERIFY` — no date is printed anywhere on the certificate PDF. Seed `null`. The site must not state an issue date until verified.** |
 | `credential_id` | `text null` | **`TO VERIFY` — none printed on the PDF. Seed `null`.** |
 | `verification_url` | `text null` | **`TO VERIFY` — a QR code is printed but its target is unresolved. Seed `null`.** |
 | `proof_url` | `text not null` | External reference. Seed: `https://dub.ai/omp` — cited as the **program page** (provided by Ahmed; not printed on the PDF, never presented as a printed verification link). |
-| `asset_media_id` | `uuid null` | FK `media_assets(id)` — the uploaded certificate PDF (`public-assets/certificates/omp-certificate.pdf`). |
+| `asset_media_id` | `uuid null` | FK `media_assets(id)` — the uploaded certificate PDF (`public-assets/certificates/ahmed-aboalayoun-certificate.pdf`). |
 | `asset_url` | `text null` | Delivery URL of the asset. |
 | `sort_order` | `integer not null default 0` | |
 | `status` | `content_status not null default 'draft'` | Seed `draft` until Ahmed confirms the entry at GATE 2. |
@@ -201,7 +201,7 @@ One row per **publishable artifact**. When a fix was salvaged, the merged PR is 
 |---|---|---|
 | `id` | `uuid` | PK |
 | `bucket` | `text not null` | Seed/only value: `public-assets`. |
-| `storage_path` | `text not null` | Path inside the bucket, e.g. `certificates/omp-certificate.pdf`. `unique (bucket, storage_path)`. |
+| `storage_path` | `text not null` | Path inside the bucket, e.g. `certificates/ahmed-aboalayoun-certificate.pdf`. `unique (bucket, storage_path)`. |
 | `media_kind` | `media_kind not null default 'image'` | |
 | `mime_type` | `text not null` | Must be in the Storage bucket whitelist (images ≤ 2 MB, PDFs ≤ 10 MB; executables/HTML rejected at upload). Declared Content-Type alone is insufficient — require content-based validation (magic-byte check) or restrictive serving headers (`X-Content-Type-Options: nosniff`, `Content-Disposition: attachment` for PDFs); executables/HTML are never served inline. |
 | `size_bytes` | `bigint not null` | `check (size_bytes > 0)` |
@@ -211,7 +211,7 @@ One row per **publishable artifact**. When a fix was salvaged, the merged PR is 
 | `uploaded_by` | `uuid null` | FK `auth.users(id) on delete set null` — the admin who uploaded. |
 | `created_at` / `updated_at` | `timestamptz` | per conventions |
 
-**Seed:** one row for the certificate PDF (`certificates/omp-certificate.pdf`, `media_kind='document'`, public). If the Storage upload fails in M1, fall back to `public/certificates/` in the repo and say so explicitly at the gate (open decision).
+**Seed:** one row for the certificate PDF (`certificates/ahmed-aboalayoun-certificate.pdf`, `media_kind='document'`, public). If the Storage upload fails in M1, fall back to `public/certificates/` in the repo and say so explicitly at the gate (open decision).
 
 ### 7.2 `inquiries`
 
