@@ -13,7 +13,7 @@ import { personJsonLd, professionalServiceJsonLd } from "@/lib/content/jsonld";
 import {
   getContributions,
   getFeaturedProjects,
-  getPublishedCredential,
+  getPublishedCredentials,
   getServices,
   getSiteSettings,
 } from "@/lib/content/queries";
@@ -90,12 +90,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const credT = await getTranslations("credential");
   const contactT = await getTranslations("contact");
 
-  const [settings, projects, services, contributions, credential] = await Promise.all([
+  const [settings, projects, services, contributions, credentials] = await Promise.all([
     getSiteSettings(locale),
     getFeaturedProjects(locale),
     getServices(locale),
     getContributions(locale),
-    getPublishedCredential(locale),
+    getPublishedCredentials(locale),
   ]);
 
   // Proof claims double as navigation into their evidence sections.
@@ -304,20 +304,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
 
         {/* Verified credentials */}
-        {credential && (
+        {credentials.length > 0 && (
           <section className="border-t border-border-subtle" aria-labelledby="home-credentials">
             <div className="container-site py-16 md:py-24">
               <SectionHeader titleId="home-credentials" title={t("credentialsTitle")} />
-              <div className="mt-10">
-                <CredentialCard
-                  credential={credential}
-                  labels={{
-                    recipient: credT("recipient"),
-                    viewPdf: credT("viewPdf"),
-                    downloadPdf: credT("downloadPdf"),
-                    pdfNote: credT("pdfLinkNote"),
-                  }}
-                />
+              <div className="mt-10 grid gap-6">
+                {credentials.map((credential) => (
+                  <CredentialCard
+                    key={credential.proofUrl}
+                    credential={credential}
+                    labels={{
+                      recipient: credT("recipient"),
+                      viewPdf: credT("viewPdf"),
+                      downloadPdf: credT("downloadPdf"),
+                      pdfNote: credT("pdfLinkNote"),
+                    }}
+                  />
+                ))}
               </div>
             </div>
           </section>

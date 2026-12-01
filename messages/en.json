@@ -94,9 +94,9 @@
     "arsenalDevopsItems": "GitHub Actions CI, Vercel, pnpm monorepos, deterministic release gates",
     "ossTitle": "Open-source record",
     "ossBody": "Contributions to NousResearch/hermes-agent (one merged via salvage with preserved authorship, two open) and a responsible security disclosure to MiniMax-AI, acknowledged by the vendor. Full details with dates below.",
-    "certTitle": "Certificate",
-    "certBody": "One Million Prompters — Certificate of Completion, credited to Dubai Future Foundation and the Dubai Centre for Artificial Intelligence. Offered here as a supporting credential, not a quality guarantee.",
-    "certCta": "View the certificate"
+    "certTitle": "Certificates",
+    "certBody": "Certificates of completion and appreciation, each linked to its PDF. Offered here as supporting credentials, not quality guarantees.",
+    "certCta": "View the certificates"
   },
   "contact": {
     "title": "Contact",

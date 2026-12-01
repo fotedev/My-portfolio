@@ -157,18 +157,27 @@ on conflict (bucket, storage_path) do update
 --    issued_at / credential_id / verification_url: TO VERIFY — stay NULL (Rule R7).
 --    issuer_display: logo credits wording — never an "issued by" legal sentence.
 --    AR issuer/summary: fresh wording (Arabic DCAI text not verbatim in the PDF extract).
+--    recipient_name: owner identity-unification directive (2026-12-01) — displayed
+--    spelling unified to "Ahmed Aboalayoun" (locked site identity, prompt-0 §2),
+--    overriding the verbatim "Aboalyoun" printed on the OMP PDF
+--    (docs/CONTENT-EVIDENCE.md §Certificate keeps the as-printed record).
 -- ============================================================================
 insert into public.credentials (kind, recipient_name, issued_at, credential_id, verification_url,
                                 proof_url, asset_media_id, sort_order, status)
 select
   'certificate',
-  'Ahmed Aboalyoun',        -- exactly as printed on the PDF (Latin script)
+  'Ahmed Aboalayoun',       -- owner unification (2026-12-01); PDF prints "Aboalyoun"
   null, null, null,          -- TO VERIFY ×3
   'https://dub.ai/omp',      -- program page (provided by Ahmed; NOT printed on the PDF)
   (select id from public.media_assets where bucket = 'public-assets' and storage_path = 'certificates/omp-certificate.pdf'),
   1,
   'published'                -- published at GATE 2 sign-off (2026-11-07); TO VERIFY fields stay NULL
 where not exists (select 1 from public.credentials c where c.proof_url = 'https://dub.ai/omp');
+
+-- Converge the pre-existing live row to the unified spelling (idempotent):
+update public.credentials
+set recipient_name = 'Ahmed Aboalayoun', updated_at = now()
+where proof_url = 'https://dub.ai/omp' and recipient_name <> 'Ahmed Aboalayoun';
 
 insert into public.credential_translations (credential_id, locale, title, issuer_display, summary)
 select c.id, v.locale, v.title, v.issuer_display, v.summary
@@ -183,6 +192,66 @@ from (values
    'إتمام مبادرة «مليون خيّر لأوامر الذكاء الاصطناعي» (1 Million Prompters) — برنامج تدريبي في هندسة الأوامر. تحمل الشهادة شعارَي مؤسسة دبي للمستقبل ومركز دبي للذكاء الاصطناعي. صفحة البرنامج: dub.ai/omp.')
 ) as v(locale, title, issuer_display, summary)
 join public.credentials c on c.proof_url = 'https://dub.ai/omp'
+on conflict (credential_id, locale) do update
+  set title = excluded.title,
+      issuer_display = excluded.issuer_display,
+      summary = excluded.summary,
+      updated_at = now();
+
+-- ============================================================================
+-- 4b. media_assets + credentials — Proton Localization Community volunteer
+--     certificate (source: certificates/proton-2-identities/
+--     volunteer-certificate-ahmed-aboalayoun-1796086188577.pdf, 1 page,
+--     English; extracted verbatim 2026-12-01 — docs/CONTENT-EVIDENCE.md
+--     §Certificate 3). Date + verify URL are PRINTED on the PDF, so they are
+--     set (unlike the OMP TO VERIFY fields). AR wording is fresh (EN-only PDF).
+-- ============================================================================
+insert into public.media_assets (bucket, storage_path, media_kind, mime_type, size_bytes, alt_en, alt_ar, is_private)
+values (
+  'public-assets',
+  'certificates/proton-volunteer-certificate.pdf',
+  'document',
+  'application/pdf',
+  70027, -- exact local file size in bytes (stat, 2026-12-01)
+  'Proton Localization Community volunteer translation certificate of appreciation',
+  'شهادة تقدير للترجمة التطوعية من مجتمع Proton للترجمة',
+  false
+)
+on conflict (bucket, storage_path) do update
+  set mime_type = excluded.mime_type,
+      size_bytes = excluded.size_bytes,
+      alt_en = excluded.alt_en,
+      alt_ar = excluded.alt_ar,
+      updated_at = now();
+
+insert into public.credentials (kind, recipient_name, issued_at, credential_id, verification_url,
+                                proof_url, asset_media_id, sort_order, status, published_at)
+select
+  'certificate',
+  'Ahmed Aboalayoun',       -- exactly as printed on the PDF (Latin script)
+  '2026-12-01',              -- printed on the PDF (DECEMBER 1, 2026)
+  null,                      -- no credential ID printed
+  'https://volunteer-certificates.app.crowdin.net/c/d95016d9-ae7e-41e7-b361-b465d5849e82', -- printed on the PDF
+  'https://volunteer-certificates.app.crowdin.net/c/d95016d9-ae7e-41e7-b361-b465d5849e82', -- printed verify URL doubles as the card's external reference
+  (select id from public.media_assets where bucket = 'public-assets' and storage_path = 'certificates/proton-volunteer-certificate.pdf'),
+  2,
+  'published',
+  now()
+where not exists (select 1 from public.credentials c where c.proof_url = 'https://volunteer-certificates.app.crowdin.net/c/d95016d9-ae7e-41e7-b361-b465d5849e82');
+
+insert into public.credential_translations (credential_id, locale, title, issuer_display, summary)
+select c.id, v.locale, v.title, v.issuer_display, v.summary
+from (values
+  ('en',
+   'Proton Localization Community — Certificate of Appreciation (Volunteer Translation Excellence)',
+   'Proton Localization Community',
+   'Certificate of Appreciation for Volunteer Translation Excellence from the Proton Localization Community, recognizing one month of membership. Signed by Soykan Ataman, Localization Community Manager, Proton. Dated December 1, 2026; the verify URL is printed on the PDF (crowdin.net).'),
+  ('ar',
+   'شهادة تقدير — مجتمع Proton للترجمة (تميّز في الترجمة التطوعية)',
+   'مجتمع Proton للترجمة',
+   'شهادة تقدير لتميّز الترجمة التطوعية من مجتمع Proton للترجمة، عن شهر من العضوية. موقّعة من سويكان أتامان، مدير مجتمع الترجمة في Proton. بتاريخ 1 ديسمبر 2026؛ رابط التحقق مطبوع على ملف الشهادة (crowdin.net).')
+) as v(locale, title, issuer_display, summary)
+join public.credentials c on c.proof_url = 'https://volunteer-certificates.app.crowdin.net/c/d95016d9-ae7e-41e7-b361-b465d5849e82'
 on conflict (credential_id, locale) do update
   set title = excluded.title,
       issuer_display = excluded.issuer_display,

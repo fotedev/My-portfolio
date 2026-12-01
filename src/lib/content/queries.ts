@@ -72,8 +72,67 @@ export type Credential = {
   summary: string;
   recipientName: string;
   proofUrl: string;
+  proofLabel: string;
   pdfUrl: string | null;
+  pdfDownloadName: string | null;
 };
+
+/** Compact, honest label for a proof link: hostname plus a short first path
+ * segment when one exists ("dub.ai/omp"), hostname otherwise (long opaque
+ * verification URLs stay hostname-only). */
+function proofLabelFromUrl(proofUrl: string): string {
+  try {
+    const url = new URL(proofUrl);
+    const host = url.host.replace(/^www\./, "");
+    const seg = url.pathname.split("/").filter(Boolean)[0] ?? "";
+    return seg && seg.length >= 2 && seg.length <= 6 ? `${host}/${seg}` : host;
+  } catch {
+    return proofUrl;
+  }
+}
+
+/** Published credentials (certificates), sorted by sort_order, each with its
+ * Storage PDF URL when one is wired. */
+export const getPublishedCredentials = cache(async (locale: Locale): Promise<Credential[]> => {
+  const { data, error } = await publicClient()
+    .from("credentials")
+    .select(
+      "recipient_name, proof_url, translations:credential_translations(locale, title, issuer_display, summary), media:media_assets(bucket, storage_path)",
+    )
+    .eq("status", "published")
+    .order("sort_order");
+  if (error) throw error;
+  type Row = {
+    recipient_name: string;
+    proof_url: string;
+    translations: Array<{ locale: string; title: string; issuer_display: string; summary: string }>;
+    // Many-to-one embed (credentials.asset_media_id → media_assets): PostgREST
+    // returns an object, but a missing/ambiguous relationship can yield an
+    // array — accept both shapes.
+    media: { bucket: string; storage_path: string } | Array<{ bucket: string; storage_path: string }> | null;
+  };
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  return (data as unknown as Row[])
+    .map((row) => {
+      const tr = pickLocalized(row.translations, locale);
+      if (!tr) return null;
+      const media = Array.isArray(row.media) ? row.media[0] : row.media;
+      const pdfUrl =
+        media && base ? `${base}/storage/v1/object/public/${media.bucket}/${media.storage_path}` : null;
+      const pdfDownloadName = media ? media.storage_path.split("/").pop() ?? null : null;
+      return {
+        title: tr.title,
+        issuerDisplay: tr.issuer_display,
+        summary: tr.summary,
+        recipientName: row.recipient_name,
+        proofUrl: row.proof_url,
+        proofLabel: proofLabelFromUrl(row.proof_url),
+        pdfUrl,
+        pdfDownloadName,
+      };
+    })
+    .filter((c): c is Credential => c !== null);
+});
 
 export type SiteSettings = {
   contactEmail: string;
@@ -247,43 +306,7 @@ export const getContributions = cache(async (locale: Locale): Promise<Contributi
     .filter((c): c is Contribution => c !== null);
 });
 
-/** Published credential (OMP certificate) + its Storage PDF URL. */
-export const getPublishedCredential = cache(async (locale: Locale): Promise<Credential | null> => {
-  const { data, error } = await publicClient()
-    .from("credentials")
-    .select(
-      "recipient_name, proof_url, translations:credential_translations(locale, title, issuer_display, summary), media:media_assets(bucket, storage_path)",
-    )
-    .eq("status", "published")
-    .order("sort_order")
-    .limit(1);
-  if (error) throw error;
-  type Row = {
-    recipient_name: string;
-    proof_url: string;
-    translations: Array<{ locale: string; title: string; issuer_display: string; summary: string }>;
-    // Many-to-one embed (credentials.asset_media_id → media_assets): PostgREST
-    // returns an object, but a missing/ambiguous relationship can yield an
-    // array — accept both shapes.
-    media: { bucket: string; storage_path: string } | Array<{ bucket: string; storage_path: string }> | null;
-  };
-  const row = (data as unknown as Row[])[0];
-  if (!row) return null;
-  const tr = pickLocalized(row.translations, locale);
-  if (!tr) return null;
-  const media = Array.isArray(row.media) ? row.media[0] : row.media;
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  const pdfUrl =
-    media && base ? `${base}/storage/v1/object/public/${media.bucket}/${media.storage_path}` : null;
-  return {
-    title: tr.title,
-    issuerDisplay: tr.issuer_display,
-    summary: tr.summary,
-    recipientName: row.recipient_name,
-    proofUrl: row.proof_url,
-    pdfUrl,
-  };
-});
+
 
 /** Site settings singleton (contact email, availability, socials, hero copy). */
 export const getSiteSettings = cache(async (locale: Locale): Promise<SiteSettings | null> => {

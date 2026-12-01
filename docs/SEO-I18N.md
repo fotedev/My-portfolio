@@ -220,7 +220,7 @@ Emitted as `<script type="application/ld+json">` from server components. Only **
 ```
 
 **Certificate validity rules (locked):**
-- `name`, and any issuer/date fields, are copied **verbatim from `ahmed-aboalyoun-certificate.pdf`** (read by the M1 `Certificate Reader`; recorded in `docs/CONTENT-EVIDENCE.md`). Never from memory, never from the filename.
+- `name` uses the locked site identity **"Ahmed Aboalayoun"** (owner unification directive, 2026-12-01 — overrides the as-printed "Aboalyoun" spelling on the OMP PDF). Source PDF: `certificates/ahmed-aboalayoun-certificate.pdf` (recorded in `docs/CONTENT-EVIDENCE.md`). Never from memory, never from the filename.
 - If the PDF does not state a field (e.g., issuer organization), that field is **omitted**, not guessed. No `issuedBy` unless the PDF names it.
 - `url` is the proof reference `https://dub.ai/omp`; it must resolve (checked at each pre-launch audit).
 
